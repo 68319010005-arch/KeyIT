@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Key Management System - Smart Teacher Room</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        cyber: {
+                            dark: '#0b0f19',
+                            card: 'rgba(17, 24, 39, 0.7)',
+                            accent: '#06b6d4',
+                            emerald: '#10b981',
+                            rose: '#f43f5e'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-cyber-dark text-slate-100 font-sans antialiased min-h-screen flex flex-col md:flex-row overflow-x-hidden safe-area-padding">
+
+    <!-- Audio Effects -->
+    <audio id="snd-click" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3" preload="auto"></audio>
+    <audio id="snd-success" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3" preload="auto"></audio>
+    <audio id="snd-return" src="https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3" preload="auto"></audio>
+
+    <!-- Overlay Backdrop for Mobile Menu -->
+    <div id="mobile-menu-backdrop" onclick="toggleMobileMenu()" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-30 hidden md:hidden transition-opacity"></div>
+
+    <!-- Sidebar Bar (Desktop & Mobile Drawer) -->
+    <aside id="sidebar" class="fixed md:sticky top-0 left-0 w-72 md:w-64 glass-panel flex-shrink-0 flex flex-col justify-between z-40 h-screen border-r border-slate-800 -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out">
+        <div>
+            <!-- App Logo -->
+            <div class="p-5 md:p-6 flex items-center justify-between border-b border-slate-800/80">
+                <div class="flex items-center gap-3">
+                    <div class="p-2.5 bg-gradient-to-tr from-cyan-500 to-blue-600 rounded-xl shadow-lg shadow-cyan-500/30">
+                        <i data-lucide="key-round" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg leading-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">KEYVAULT</h1>
+                        <p class="text-[10px] text-cyan-400 tracking-wider uppercase font-semibold">Teacher Room</p>
+                    </div>
+                </div>
+                <!-- Close Mobile Menu Button -->
+                <button onclick="toggleMobileMenu()" class="md:hidden text-slate-400 hover:text-white p-2">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="p-4 space-y-1.5 overflow-y-auto max-h-[calc(100vh-160px)]">
+                <button onclick="filterByFloor('all'); closeMobileMenuOnSelect();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-gradient-to-r from-blue-600/20 to-cyan-500/10 text-cyan-400 border border-cyan-500/30 font-medium text-sm transition active:scale-95">
+                    <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                    <span>ห้องเรียนทั้งหมด</span>
+                </button>
+                
+                <div class="pt-4 pb-2 px-4 text-[11px] font-bold text-slate-500 uppercase tracking-wider">เลือกตามชั้นเรียน (4 ชั้น)</div>
+                
+                <button onclick="filterByFloor('21'); closeMobileMenuOnSelect();" class="w-full flex items-center justify-between px-4 py-3 md:py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/50 text-sm transition active:bg-slate-800">
+                    <span class="flex items-center gap-3"><i data-lucide="layers" class="w-4 h-4 text-slate-500"></i> ชั้น 1 (211-214)</span>
+                    <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">4 ห้อง</span>
+                </button>
+                <button onclick="filterByFloor('22'); closeMobileMenuOnSelect();" class="w-full flex items-center justify-between px-4 py-3 md:py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/50 text-sm transition active:bg-slate-800">
+                    <span class="flex items-center gap-3"><i data-lucide="layers" class="w-4 h-4 text-slate-500"></i> ชั้น 2 (221-225)</span>
+                    <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">5 ห้อง</span>
+                </button>
+                <button onclick="filterByFloor('23'); closeMobileMenuOnSelect();" class="w-full flex items-center justify-between px-4 py-3 md:py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/50 text-sm transition active:bg-slate-800">
+                    <span class="flex items-center gap-3"><i data-lucide="layers" class="w-4 h-4 text-slate-500"></i> ชั้น 3 (231-235)</span>
+                    <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">5 ห้อง</span>
+                </button>
+                <button onclick="filterByFloor('24'); closeMobileMenuOnSelect();" class="w-full flex items-center justify-between px-4 py-3 md:py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/50 text-sm transition active:bg-slate-800">
+                    <span class="flex items-center gap-3"><i data-lucide="layers" class="w-4 h-4 text-slate-500"></i> ชั้น 4 (241)</span>
+                    <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">1 ห้อง</span>
+                </button>
+            </nav>
+        </div>
+
+        <div class="p-4 border-t border-slate-800/80">
+            <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800 text-xs flex items-center gap-3">
+                <span class="relative flex h-2.5 w-2.5">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                </span>
+                <div class="text-slate-400">
+                    <p class="text-white font-medium">ระบบพร้อมใช้งาน</p>
+                    <p class="text-[10px]">Photo Proof Enabled</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col min-w-0 min-h-screen pb-20 md:pb-6">
+        
+        <!-- Top Navbar -->
+        <header class="glass-panel sticky top-0 z-20 px-4 md:px-6 py-3 md:py-4 flex items-center justify-between border-b border-slate-800 gap-2">
+            
+            <!-- Mobile Hamburger Toggle Button -->
+            <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl bg-slate-800/80 text-slate-300 hover:text-white active:bg-slate-700">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+
+            <!-- Search Field -->
+            <div class="flex items-center gap-4 flex-1 max-w-xl">
+                <div class="relative w-full">
+                    <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="search-input" onkeyup="handleSearch()" placeholder="ค้นหาห้อง, ชื่อ, แผนก..." 
+                        class="w-full pl-9 pr-3 py-2 bg-slate-900/90 border border-slate-700/80 rounded-xl text-sm focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 text-slate-200 placeholder-slate-500 transition-all">
+                </div>
+            </div>
+
+            <!-- Clock for Desktop & Tablet -->
+            <div class="text-right hidden sm:block">
+                <div id="live-clock" class="text-xs font-semibold text-slate-300 font-mono">00:00:00</div>
+                <div class="text-[10px] text-slate-500">ห้องพักครูวิชาการ</div>
+            </div>
+        </header>
+
+        <!-- Dashboard Body -->
+        <div class="p-4 md:p-6 space-y-4 md:space-y-6 max-w-7xl mx-auto w-full flex-1">
+            
+            <!-- Key Metrics Stats -->
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+                <div class="glass-panel p-3 sm:p-4 rounded-xl sm:rounded-2xl border-l-4 border-l-cyan-500 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1">
+                    <div>
+                        <p class="text-[10px] sm:text-xs text-slate-400 font-medium">ทั้งหมด</p>
+                        <h3 class="text-lg sm:text-2xl font-bold text-white mt-0.5 sm:mt-1">15 <span class="text-[10px] sm:text-xs font-normal text-slate-500">ดอก</span></h3>
+                    </div>
+                    <div class="p-2 sm:p-3 bg-cyan-500/10 text-cyan-400 rounded-lg sm:rounded-xl hidden sm:block">
+                        <i data-lucide="key" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-3 sm:p-4 rounded-xl sm:rounded-2xl border-l-4 border-l-emerald-500 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1">
+                    <div>
+                        <p class="text-[10px] sm:text-xs text-slate-400 font-medium">ว่าง</p>
+                        <h3 id="stat-available" class="text-lg sm:text-2xl font-bold text-emerald-400 mt-0.5 sm:mt-1">15 <span class="text-[10px] sm:text-xs font-normal text-slate-500">ห้อง</span></h3>
+                    </div>
+                    <div class="p-2 sm:p-3 bg-emerald-500/10 text-emerald-400 rounded-lg sm:rounded-xl hidden sm:block">
+                        <i data-lucide="check-circle-2" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-3 sm:p-4 rounded-xl sm:rounded-2xl border-l-4 border-l-rose-500 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1">
+                    <div>
+                        <p class="text-[10px] sm:text-xs text-slate-400 font-medium">ถูกยืม</p>
+                        <h3 id="stat-borrowed" class="text-lg sm:text-2xl font-bold text-rose-400 mt-0.5 sm:mt-1">0 <span class="text-[10px] sm:text-xs font-normal text-slate-500">ห้อง</span></h3>
+                    </div>
+                    <div class="p-2 sm:p-3 bg-rose-500/10 text-rose-400 rounded-lg sm:rounded-xl hidden sm:block">
+                        <i data-lucide="user-check" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls & Status Filter Filter Buttons -->
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-1">
+                <h2 id="current-category-label" class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="grid" class="w-5 h-5 text-cyan-400"></i> ตารางสถานะกุญแจ
+                </h2>
+                <div class="flex items-center w-full sm:w-auto gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800 text-xs justify-between">
+                    <button onclick="filterByStatus('all')" id="btn-status-all" class="flex-1 sm:flex-none px-3 py-2 sm:py-1.5 rounded-lg bg-blue-600 text-white font-medium transition active:scale-95">ทั้งหมด</button>
+                    <button onclick="filterByStatus('available')" id="btn-status-available" class="flex-1 sm:flex-none px-3 py-2 sm:py-1.5 rounded-lg text-slate-400 hover:text-white transition active:scale-95">🟢 ว่าง</button>
+                    <button onclick="filterByStatus('borrowed')" id="btn-status-borrowed" class="flex-1 sm:flex-none px-3 py-2 sm:py-1.5 rounded-lg text-slate-400 hover:text-white transition active:scale-95">🔴 ถูกยืม</button>
+                </div>
+            </div>
+
+            <!-- Key Cards Responsive Grid -->
+            <div id="room-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3.5 sm:gap-4">
+                <!-- Cards generated here -->
+            </div>
+
+            <!-- Activity Logs Table -->
+            <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-slate-800 mt-6 sm:mt-8">
+                <div class="flex items-center justify-between mb-3 sm:mb-4">
+                    <h3 class="text-sm sm:text-md font-bold text-white flex items-center gap-2">
+                        <i data-lucide="history" class="w-4 h-4 text-cyan-400"></i> ประวัติการทำรายการ
+                    </h3>
+                    <span class="text-[10px] sm:text-xs text-slate-500">เรียงตามล่าสุด</span>
+                </div>
+                <div class="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
+                    <table class="w-full text-left text-xs sm:text-sm min-w-[500px]">
+                        <thead class="text-[10px] sm:text-xs uppercase bg-slate-900/80 text-slate-400 border-b border-slate-800">
+                            <tr>
+                                <th class="p-2.5 sm:p-3">เวลา</th>
+                                <th class="p-2.5 sm:p-3">ห้อง</th>
+                                <th class="p-2.5 sm:p-3">ผู้ทำรายการ</th>
+                                <th class="p-2.5 sm:p-3">แผนก/กลุ่มสาระ</th>
+                                <th class="p-2.5 sm:p-3 text-center">ประเภท</th>
+                                <th class="p-2.5 sm:p-3 text-center">หลักฐานคืน</th>
+                            </tr>
+                        </thead>
+                        <tbody id="log-history" class="divide-y divide-slate-800/50 text-slate-300">
+                            <!-- Logs generated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Bottom Navigation Bar for Mobile (iOS / Android) -->
+    <div class="md:hidden fixed bottom-0 left-0 right-0 glass-panel border-t border-slate-800/80 z-20 px-2 py-2 flex items-center justify-around text-[10px]">
+        <button onclick="filterByFloor('all')" class="flex flex-col items-center gap-1 text-cyan-400 py-1 px-3 rounded-lg active:bg-slate-800">
+            <i data-lucide="layout-grid" class="w-5 h-5"></i>
+            <span>ทั้งหมด</span>
+        </button>
+        <button onclick="filterByFloor('21')" class="flex flex-col items-center gap-1 text-slate-400 active:text-white py-1 px-3 rounded-lg active:bg-slate-800">
+            <i data-lucide="layers" class="w-5 h-5"></i>
+            <span>ชั้น 1</span>
+        </button>
+        <button onclick="filterByFloor('22')" class="flex flex-col items-center gap-1 text-slate-400 active:text-white py-1 px-3 rounded-lg active:bg-slate-800">
+            <i data-lucide="layers" class="w-5 h-5"></i>
+            <span>ชั้น 2</span>
+        </button>
+        <button onclick="filterByFloor('23')" class="flex flex-col items-center gap-1 text-slate-400 active:text-white py-1 px-3 rounded-lg active:bg-slate-800">
+            <i data-lucide="layers" class="w-5 h-5"></i>
+            <span>ชั้น 3</span>
+        </button>
+        <button onclick="filterByFloor('24')" class="flex flex-col items-center gap-1 text-slate-400 active:text-white py-1 px-3 rounded-lg active:bg-slate-800">
+            <i data-lucide="layers" class="w-5 h-5"></i>
+            <span>ชั้น 4</span>
+        </button>
+    </div>
+
+    <!-- Interactive Modal Popup -->
+    <div id="action-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 z-50">
+        <div class="glass-panel rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 max-w-md w-full border border-slate-700 shadow-2xl relative max-h-[90vh] overflow-y-auto animate-slide-up sm:animate-none">
+            <button onclick="closeModal()" class="absolute right-4 top-4 text-slate-400 hover:text-white p-2 rounded-lg bg-slate-800/50 active:scale-95">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            
+            <div class="flex items-center gap-3 mb-4">
+                <div id="modal-icon-bg" class="p-3 rounded-xl bg-blue-500/20 text-blue-400">
+                    <i id="modal-icon" data-lucide="key" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 id="modal-title" class="text-base sm:text-lg font-bold text-white">ยืมกุญแจห้อง</h3>
+                    <p id="modal-subtitle" class="text-xs text-slate-400">กรุณาระบุข้อมูลให้ครบถ้วน</p>
+                </div>
+            </div>
+
+            <!-- Dynamic Form Container -->
+            <div id="modal-body" class="space-y-4 my-4">
+                <!-- Form Inputs -->
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-800">
+                <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800 transition active:scale-95">ยกเลิก</button>
+                <button id="modal-submit-btn" class="px-5 py-2.5 rounded-xl text-sm font-medium text-white shadow-lg transition active:scale-95">ตกลง</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Preview Modal -->
+    <div id="image-modal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 z-50" onclick="this.classList.add('hidden')">
+        <div class="max-w-lg w-full p-2 relative">
+            <img id="preview-img-target" src="" class="w-full h-auto max-h-[80vh] object-contain rounded-2xl border border-slate-700 shadow-2xl">
+            <p class="text-center text-xs text-slate-400 mt-2">แตะที่ใดก็ได้เพื่อปิด</p>
+        </div>
+    </div>
+
+    <!-- External Script File -->
+    <script src="script.js"></script>
+</body>
+</html>
